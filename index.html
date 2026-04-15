@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="img/GOV-LOGO.png">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <title>Dashboards - Área Restrita</title>
+    
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background-color: #f4f4f4; 
+            margin: 0; 
+            padding-bottom: 50px;
+        }
+        header {
+            background-color: #00796b;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+        #user-info {
+            font-size: 0.9em;
+            margin-right: 20px;
+        }
+        #logout-button { 
+            background-color: #FF5722; 
+            color: white; 
+            padding: 8px 15px; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            transition: background-color 0.3s;
+        }
+        #logout-button:hover {
+            background-color: #e64a19;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 20px auto;
+        }
+        .link-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #00bcd4; /* Cor de destaque */
+            transition: transform 0.2s;
+        }
+        .link-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        }
+        .link-card h3 {
+            color: #00796b;
+            margin-top: 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .link-card p {
+            color: #555;
+            min-height: 40px;
+        }
+        .link-card a {
+            display: inline-block;
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .link-card a:hover {
+            background-color: #45a049;
+        }
+        .footer {
+            background-color: rgb(143, 211, 40);
+            text-align: center;
+            padding: 1rem;
+            margin-top: 2rem;
+            font-weight: bold;
+        }
+        /* --- Media Queries para Responsividade --- */
+
+        /* Tablets e dispositivos maiores */
+        @media (min-width: 768px) {
+            .header-container {
+                flex-direction: row;
+                justify-content: center;
+                gap: 2rem;
+            }
+
+            .logo {
+                margin-bottom: 0;
+            }
+
+            header h1 {
+                font-size: 3rem;
+            }
+        }
+
+        /* Smartphones pequenos */
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .link-card {
+                padding: 1rem;
+            }
+
+            .link-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div style="display: flex; align-items: center;">
+            <h1 style="color: #00bcd4;">Painel de Dashboards</h1>
+        </div>
+        
+    </header>
+
+    <div class="dashboard-grid" id="dashboard-links">
+        </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Secretária da Educação. Todos os direitos reservados.</p>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="app.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dashboardLinksContainer = document.getElementById('dashboard-links');
+
+            // Aqui você pode adicionar, remover ou editar seus dashboards.
+            const dashboards = [
+                { 
+                    name: 'Dashboard da CST - NTE 01', 
+                    description: 'Visão geral de todos os postos Terceirizados.', 
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiOGVmYjM3NjQtZTRjYy00NTNiLWFiNjktNGVlN2QzMTA1YzcxIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9' 
+                },
+                { 
+                    name: 'Dashboard da CST - NTE 02', 
+                    description: 'Visão geral de todos os postos Terceirizados.', 
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiNDU3ZjA3ZDQtMjYzOC00ODE2LWJlODQtM2UzZGVjYjIzZDIwIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9' 
+                },
+                { 
+                    name: 'Dashboard da CST - NTE 03', 
+                    description: 'Visão geral de todos os postos Terceirizados.', 
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiODUxMjVjNzktMGE2Mi00NjcwLThiYzMtMzZkYjk0ZDRjYWY2IiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9' 
+                },
+                { 
+                    name: 'Dashboard da CST - NTE 04', 
+                    description: 'Visão geral de todos os postos Terceirizados.', 
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiOGQ0YWNhMGQtYzFjYy00ODViLWI1YzQtMzk1YTE1NGEzMDMyIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9' 
+                },
+                { 
+                    name: 'Dashboard da CST - NTE 05', 
+                    description: 'Visão geral de todos os postos Terceirizados.', 
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiZTllZTUwYWYtYzgxNS00YTM0LWJlZjQtZjI4ZDIwODRjMGRjIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9' 
+                },
+                { 
+                    name: 'Dashboard da CST - NTE 06', 
+                    description: 'Visão geral de todos os postos Terceirizados.', 
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiNDNiNDE5Y2QtMTkwYi00NzFiLWIzNjUtNjU5MzUyZWQzYjIwIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9' 
+                },
+                {
+                    name: 'Dashboard da CST - NTE 07',
+                    description: 'Visão geral de todos os postos Terceirizados.', 
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiNWVlZWIzYTItZThmMS00MmE1LWFmMmItNTUwZDg0ZjBmNDkzIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 08',
+                    description: 'Visão geral de todos os postos Terceirizados.', 
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiNGNmZmI0ZTYtYTkyNC00MmRiLWFmYjUtNjQwYjgwYmRkZTJmIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 09',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiZmVjNWNiZjItODNkYS00ZjM0LWI0OTgtMWFlMmUxNDk5Mzc4IiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 10',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiYjQ2NDJiM2YtNDBhNi00M2NhLTgwOWQtOTQ1MWQ2ZjVhMmQxIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 11',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiZTYzOTBjZjEtZDA1Yy00ODEyLTg4MzAtYjg2ZWM1ZjhjOGI1IiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 12',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiYjEwZWJhYjQtMDdiYy00MDBlLTk3MzAtNWY5MjA4NWVhMDlhIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 13',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiYjVhNWM5M2MtMzFlYi00ZjYzLWEyNWQtNDU5NjllMTBmNzU1IiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 14',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiNTFkODkyNmEtYjM3Ny00ZThjLTg0ZTktMDhjOWNmMGY0MjUwIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 15',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiNGUxZGViNWUtZWUxNC00YTAzLWE3MTctMjU5YWM1ZWM0ZjFkIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },                {
+                    name: 'Dashboard da CST - NTE 16',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiNjVlNDcwMTYtZDczZi00ZmFhLWJmY2UtZTZmZjEwOWIxODBjIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 17',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiMmRiMTNlMDQtMDFkMS00ZjQ0LTg5YTMtYjU4YWYxZGVkOGUxIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 18',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiYTM4NTAyOGEtYmUzZi00YjY1LWE3NzEtYjlkMjYxMDBkZmZjIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 19',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiMzJhZjg3MDctNDNiZS00YjhjLWI1NWQtMGRlN2I5ZTBmYzllIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 20',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiOTA1ZDE5MDctZDUzZi00MzhhLWE0MmYtZmM4ZGEwMDdhMDJmIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 21',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiZDIxYjFiNjMtODAwZS00YzhhLWJkZTYtNWM0MzBmY2YzMTc5IiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 22',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiZDYzZGQ3NzgtZjAxZC00YTBmLWEyY2QtNzg1YmUxM2M2YjY0IiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 23',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiYmYxMmQ3OGYtNWFmNi00ZTU5LWIxM2ItMTdlOTRhY2ZjYWQzIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 24',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiYTY3MTI2NmUtMDViYS00YjdmLWE1NWItYTRmNmM4ZDZmZjlhIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 25',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiMmViZWEzM2MtNjU1NS00NjQ4LTkzYTgtZjQ2ZGU3NGVhYmMwIiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                },
+                {
+                    name: 'Dashboard da CST - NTE 26',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: ''
+                },
+                {
+                    name: 'Dashboard da CST - NTE 27',
+                    description: 'Visão geral de todos os postos Terceirizados.',
+                    url: 'https://app.powerbi.com/view?r=eyJrIjoiZjBlOTFhMGUtOWY4Yy00NDE4LThhMTctOGRmNjFkMzM3OTU4IiwidCI6Ijc3ODgzYzNiLWYwNjMtNDllYy1hMDA2LTYyYjljNWFjYTQ4ZSJ9'
+                }
+            ];
+
+            // Função para criar o HTML de um único cartão de link
+            function createLinkCard(dashboard) {
+                const card = document.createElement('div');
+                card.className = 'link-card';
+                card.innerHTML = `
+                    <h3>${dashboard.name}</h3>
+                    <p>${dashboard.description}</p>
+                    <a href="${dashboard.url}" target="_blank">Acessar Painel</a>
+                `;
+                return card;
+            }
+
+            // Renderiza todos os dashboards na página
+            dashboards.forEach(dashboard => {
+                const card = createLinkCard(dashboard);
+                dashboardLinksContainer.appendChild(card);
+            });
+
+        });
+
+        // A função voltando não é mais necessária, pois o logout redireciona para index.html
+    </script>
+</body>
+
+</html>
+
+
+
